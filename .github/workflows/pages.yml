@@ -1,0 +1,50 @@
+name: Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['website/**', '.github/workflows/pages.yml']
+  release:
+    types: [published]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read published version and file sizes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases" > "$RUNNER_TEMP/releases.json"
+          node <<'JS'
+          const fs = require('fs')
+          const release = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/releases.json')).find(r=>!r.draft && /^v[0-9]/.test(r.tag_name))
+          if (release) {
+            const version = release.tag_name.slice(1)
+            if (!/^\d+\.\d+\.\d+(-beta\.\d+)?$/.test(version)) throw Error('Invalid version')
+            const size = suffix=>release.assets.find(a=>a.name==='LumaStudio-'+version+'-Windows-x64-'+suffix).size
+            const date = new Date(Date.parse(release.published_at)+8*3600000).toISOString().slice(0,10)
+            const info = {version,date,setup:size('Setup.exe'),portable:size('Portable.zip')}
+            fs.writeFileSync('website/release.js','window.releaseInfo='+JSON.stringify(info))
+          }
+          JS
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+          retention-days: 1
+      - id: publish
+        uses: actions/deploy-pages@v4
+
