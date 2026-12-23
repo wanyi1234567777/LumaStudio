@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
     paths: ['website/**', '.github/workflows/pages.yml']
-  release:
-    types: [published]
+  workflow_run:
+    workflows: [Windows]
+    types: [completed]
 permissions:
   contents: read
   pages: write
@@ -15,6 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -47,4 +49,5 @@ jobs:
           retention-days: 1
       - id: publish
         uses: actions/deploy-pages@v4
+
 
