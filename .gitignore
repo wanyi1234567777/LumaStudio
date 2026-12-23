@@ -1,0 +1,13 @@
+/build/
+/.vs/
+/.idea/
+/.deps/
+/CMakeUserPresets.json
+/scripts/local.ps1
+*.user
+*.log
+*.obj
+*.pdb
+*.dll
+*.exe
+*.7z
