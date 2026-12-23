@@ -20,7 +20,7 @@ jobs:
         with:
           version: '6.8.3'
           arch: win64_msvc2022_64
-          archives: 'qtbase qtdeclarative qtshadertools qtsvg qttools qttranslations'
+          modules: 'qtshadertools'
           cache: false
       - name: OpenCV and NSIS
         shell: pwsh
@@ -83,3 +83,4 @@ jobs:
           opts=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then opts+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" --verify-tag "${opts[@]}" --generate-notes *.exe *.zip *.tar.xz SHA256SUMS.txt
+
